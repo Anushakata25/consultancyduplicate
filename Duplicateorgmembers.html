@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organization Members</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+}
+
+
+/* Main */
+.main{
+    margin-left:50px;
+    padding:10px;
+}
+
+.header {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+/* Invite Section */
+.invite-box {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.invite-box input, 
+.invite-box select {
+    padding: 8px;
+    flex: 1;
+}
+
+.invite-box button {
+    padding: 8px 15px;
+    background: #1976d2;
+    border: none;
+    color: white;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.invite-box button:hover {
+    background: #0d47a1;
+}
+
+/* Search */
+.search-box {
+    margin: 20px 0;
+}
+
+.search-box input {
+    width: 300px;
+    padding: 8px;
+}
+    .logo {
+        text-align: center;
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 30px;
+    }
+
+    .profile-section {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background-color: white;
+        color: #1e73be;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        font-weight: bold;
+        margin: 0 auto 10px;
+    }
+
+    .profile-name {
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+/* Member List */
+.member {
+    background: white;
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.member-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.member-info span {
+    font-size: 13px;
+    color: gray;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.actions select {
+    padding: 5px;
+}
+
+.delete-btn {
+    background: red;
+    border: none;
+    color: white;
+    padding: 5px 8px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.delete-btn:hover {
+    background: darkred;
+}
+</style>
+</head>
+
+<body>
+
+
+
+<div class="main">
+    <div class="header">Organization Members</div>
+
+    <div class="invite-box">
+    <input type="email" id="emailInput" placeholder="Type email ID">
+    
+    <input type="password" id="passwordInput" placeholder="Enter Password">
+
+    <select id="roleSelect">
+        <option>Administrator</option>
+        <option>Recruiter</option>
+    </select>
+
+    <button onclick="addMember()">Send</button>
+</div>
+
+    <!-- Search -->
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search Org Member..." onkeyup="filterMembers()">
+    </div>
+
+    <!-- Members List -->
+    <div id="memberList"></div>
+
+</div>
+
+<script>
+
+let members = JSON.parse(localStorage.getItem("members")) || [];
+
+function displayMembers(list = members) {
+    const container = document.getElementById("memberList");
+    container.innerHTML = "";
+
+    list.forEach((member, index) => {
+        const div = document.createElement("div");
+        div.className = "member";
+        div.innerHTML = `
+            <div class="member-info">
+                <strong>${member.name}</strong>
+                <span>${member.email}</span>
+            </div>
+            <div class="actions">
+                <select onchange="changeRole(${index}, this.value)">
+                    <option ${member.role=="Recruiter"?"selected":""}>Recruiter</option>
+                    <option ${member.role=="Administrator"?"selected":""}>Administrator</option>
+               
+                </select>
+                <button class="delete-btn" onclick="deleteMember(${index})">X</button>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzdwTzbH3Kq9Qn7CclfKeSlnUiHk1NUNP4bGe5-RLPL8ks-IT9Hx4I7F3U1dQSYj6rz/exec";
+
+function addMember(){
+
+const email = document.getElementById("emailInput").value;
+const password = document.getElementById("passwordInput").value;
+const role = document.getElementById("roleSelect").value;
+
+if(email === "" || password === ""){
+alert("Please enter email and password");
+return;
+}
+
+/* Check only one admin */
+if(role === "Administrator"){
+const adminExists = members.some(m => m.role === "Administrator");
+
+if(adminExists){
+alert("Only one Administrator allowed");
+return;
+}
+}
+
+fetch(WEB_APP_URL,{
+method:"POST",
+body:new URLSearchParams({
+addUser:"true",
+email:email,
+password:password,
+role:role
+})
+})
+.then(res=>res.json())
+.then(data=>{
+
+if(data.status === "SUCCESS"){
+
+alert("Member Added Successfully");
+
+members.push({
+name: email.split("@")[0],
+email: email,
+role: role
+});
+
+/* SAVE DATA */
+localStorage.setItem("members", JSON.stringify(members));
+
+displayMembers();
+
+document.getElementById("emailInput").value="";
+document.getElementById("passwordInput").value="";
+}
+
+});
+}
+
+function deleteMember(index) {
+
+members.splice(index, 1);
+
+localStorage.setItem("members", JSON.stringify(members));
+
+displayMembers();
+}
+function changeRole(index, newRole) {
+
+/* Only one admin rule */
+if(newRole === "Administrator"){
+const adminExists = members.some((m,i)=> m.role === "Administrator" && i !== index);
+
+if(adminExists){
+alert("Only one Administrator allowed");
+displayMembers();
+return;
+}
+}
+
+members[index].role = newRole;
+
+localStorage.setItem("members", JSON.stringify(members));
+}
+
+function filterMembers() {
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const filtered = members.filter(m =>
+        m.name.toLowerCase().includes(search) ||
+        m.email.toLowerCase().includes(search)
+    );
+    displayMembers(filtered);
+}
+
+displayMembers();
+
+</script>
+
+</body>
+</html>

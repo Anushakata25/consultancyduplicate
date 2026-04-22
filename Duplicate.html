@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consultants Dashboard</title>
+<style>
+/* 1. Reset & Lock Main Body Scroll */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: #f4f6f9;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    overflow: hidden; 
+}
+
+/* 2. Main Layout Container */
+.main {
+    display: flex;
+    flex-direction: column;
+    height: 100vh; 
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Header Section */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-shrink: 0;
+}
+
+.header h1 { font-size: 24px; color: #333; margin: 0; }
+
+.add-btn {
+    padding: 10px 18px;
+    background: #1976d2;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* Stats Card */
+.cards { margin-bottom: 15px; flex-shrink: 0; }
+.card.blue { 
+    background: #e3f2fd; 
+    border-left: 5px solid #1976d2; 
+    width: 200px;
+    padding: 10px 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+/* --- Combined Filter & Action Bar --- */
+.action-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    flex-shrink: 0;
+}
+
+.action-bar input, .action-bar select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 10px;
+}
+
+/* --- DROPDOWN COLUMN SELECTOR --- */
+.dropdown-container {
+    position: relative;
+    display: inline-block;
+}
+
+.column-dropdown {
+    background: white;
+    border: 2px solid #ccc;
+    border-radius: 3px;
+    user-select: none;
+}
+
+.column-dropdown summary {
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 13px;
+    list-style: none;
+    outline: none;
+    border-radius: 4px;
+}
+
+.column-dropdown summary::after { content: " ▼"; font-size: 9px; color: #666; }
+
+.dropdown-content {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    min-width: 200px;
+    margin-top: 5px;
+    z-index: 1000;
+}
+
+.dropdown-content label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.dropdown-content label:hover { background: #f0f7ff; }
+
+/* Export Button Style */
+.export-btn {
+    padding: 8px 15px;
+    background: #2e7d32; /* Green for Excel */
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.export-btn:hover { background: #1b5e20; }
+
+/* --- TABLE SCROLL SECTION --- */
+.table-scroll {
+    flex-grow: 1; 
+    width: 100%;
+    overflow: auto; 
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 8px;
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #1976d2;
+    color: white;
+}
+
+th, td {
+    padding: 12px 15px;
+    text-align: left;
+    border: 1px solid #eee;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+tr:hover { background: #f9f9f9; }
+
+.action-btn { padding: 4px 8px; border-radius: 4px; border: none; color: white; cursor: pointer; margin-right: 4px; font-size: 11px; }
+.edit { background: #1976d2; }
+.view { background: #4caf50; }
+.delete { background: red; }
+</style>
+</head>
+
+<body>
+
+<div class="main">
+    <div class="header">
+        <h1>Consultants Details</h1>
+        <button class="add-btn" onclick="window.location.href='addconsultant.html'">+ Add New Consultant</button>
+    </div>
+
+    <div class="cards">
+        <div class="card blue">
+            <p style="margin:0; color:#666; font-size: 12px;">Total Consultants</p>
+            <h3 id="totalEmployees" style="margin:5px 0 0 0; color:#1976d2; font-size: 20px;">0</h3>
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <select id="statusFilter" onchange="loadEmployees()">
+            <option value="">Select Status</option>
+            <option value="Pending">Pending</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+        </select>
+        
+        <select id="recruiterFilter" onchange="loadEmployees()">
+            <option value="">Select Recruiter</option>
+        </select>
+
+        <select id="clientFilter" onchange="loadEmployees()">
+            <option value=""> Select Client</option>
+        </select>
+
+        <input type="text" id="searchInput" placeholder="Search..." onkeyup="loadEmployees()">
+        
+        <label>From:</label> <input type="date" id="fromDate" onchange="loadEmployees()">
+        <label>To:</label> <input type="date" id="toDate" onchange="loadEmployees()">
+
+        <div class="dropdown-container">
+            <details class="column-dropdown" id="colDropdown">
+                <summary>Select Columns</summary>
+                <div id="columnSelector" class="dropdown-content">
+				     <label style="font-weight:600; border-bottom:1px solid #eee; padding-bottom:5px;">
+                   <input type="checkbox" id="selectAllColumns"> Select All
+                    </label>
+                    <label><input type="checkbox" value="Candidate ID" checked> Candidate ID</label>
+                    <label><input type="checkbox" value="First Name" checked> First Name</label>
+                    <label><input type="checkbox" value="Last Name" checked> Last Name</label>
+                    <label><input type="checkbox" value="Mobile No"> Mobile No</label>
+                    <label><input type="checkbox" value="Email"> Email</label>
+                    <label><input type="checkbox" value="Country"> Country</label>
+                    <label><input type="checkbox" value="State"> State</label>
+                    <label><input type="checkbox" value="City"> City</label>
+                    <label><input type="checkbox" value="Job ID"> Job ID</label>
+                    <label><input type="checkbox" value="Job Title"> Job Title</label>
+                    <label><input type="checkbox" value="Client"> Client</label>
+                    <label><input type="checkbox" value="IndustryDomain"> IndustryDomain</label>
+                    <label><input type="checkbox" value="Visa Status"> Visa Status</label>
+                    <label><input type="checkbox" value="Consultant Type"> Consultant Type</label>
+                    <label><input type="checkbox" value="Recruiter"> Recruiter</label>
+                    <label><input type="checkbox" value="Pay Rate"> Pay Rate</label>
+                    <label><input type="checkbox" value="Bill Rate"> Bill Rate</label>
+                    <label><input type="checkbox" value="Total Experience"> Total Experience</label>
+                    <label><input type="checkbox" value="Primary Skills"> Primary Skills</label>
+                    <label><input type="checkbox" value="Secondary Skills"> Secondary Skills</label>
+                    <label><input type="checkbox" value="Submitted Date"> Submitted Date</label>
+                    <label><input type="checkbox" value="Submission Status"> Submission Status</label>
+                    <label><input type="checkbox" value="Interview Date"> Interview Date</label>
+                    <label><input type="checkbox" value="Interview Feedback"> Interview Feedback</label>
+                    <label><input type="checkbox" value="Note"> Note</label>
+                </div>
+            </details>
+        </div>
+
+        <button class="export-btn" onclick="exportToExcel()">Export Excel</button>
+    </div>
+
+    <div class="table-scroll">
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th>Candidate ID</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Mobile No</th>
+                    <th>Email</th>
+                    <th>Country</th>
+                    <th>State</th>
+                    <th>City</th>
+                    <th>Job ID</th>
+                    <th>Job Title</th>
+                    <th>Client</th>
+                    <th>IndustryDomain</th>
+                    <th>Visa Status</th>
+                    <th>Consultant Type</th>
+                    <th>Recruiter</th>
+                    <th>Pay Rate</th>
+                    <th>Bill Rate</th>
+                    <th>Total Experience</th>
+                    <th>Primary Skills</th>
+                    <th>Secondary Skills</th>
+                    <th>Submitted Date</th>
+                    <th>Submission Status</th>
+                    <th>Interview Date</th>
+                    <th>Interview Feedback</th>
+                    <th>Note</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzdwTzbH3Kq9Qn7CclfKeSlnUiHk1NUNP4bGe5-RLPL8ks-IT9Hx4I7F3U1dQSYj6rz/exec";
+let allData = [];
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(e) {
+    const dropdown = document.getElementById('colDropdown');
+    if (dropdown && !dropdown.contains(e.target)) {
+        dropdown.removeAttribute('open');
+    }
+});
+
+window.onload = function () {
+
+  fetch(API_URL)
+    .then(response => response.json())
+    .then(data => {
+
+data.sort((a, b) => {
+  return (a["Candidate ID"] || "").localeCompare(
+    b["Candidate ID"] || "",
+    undefined,
+    { numeric: true }
+  );
+});
+  allData = data;
+      populateRecruiterDropdown(data);
+      populateClientDropdown(data); 
+      loadEmployees();
+    })
+    .catch(err => {
+      console.error("FETCH ERROR ❌", err);
+    });
+
+  // ✅ MOVE THIS INSIDE
+  document.getElementById("selectAllColumns").addEventListener("change", function () {
+      const isChecked = this.checked;
+      document.querySelectorAll('#columnSelector input[type="checkbox"]:not(#selectAllColumns)')
+          .forEach(cb => cb.checked = isChecked);
+  });
+
+  document.querySelectorAll('#columnSelector input[type="checkbox"]:not(#selectAllColumns)')
+      .forEach(cb => {
+          cb.addEventListener("change", () => {
+              const all = document.querySelectorAll('#columnSelector input[type="checkbox"]:not(#selectAllColumns)');
+              const checked = document.querySelectorAll('#columnSelector input[type="checkbox"]:not(#selectAllColumns):checked');
+
+              document.getElementById("selectAllColumns").checked = all.length === checked.length;
+          });
+      });
+};
+function populateRecruiterDropdown(data) {
+    const dropdown = document.getElementById("recruiterFilter");
+    const uniqueRecruiters = [...new Set(data.map(item => item["Recruiter"] || item["recruiter"]))].filter(Boolean);
+    uniqueRecruiters.sort().forEach(name => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.text = "Recruiter: " + name;
+        dropdown.appendChild(option);
+    });
+}
+
+function populateClientDropdown(data) {
+    const dropdown = document.getElementById("clientFilter");
+    const uniqueClients = [...new Set(data.map(item => (item["Client"] || item["client"] || "").trim()))].filter(Boolean);
+    uniqueClients.sort().forEach(name => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.text = "Client: " + name;
+        dropdown.appendChild(option);
+    });
+}
+
+function loadEmployees() {
+
+  const table = document.getElementById("tableBody");
+  const searchText = document.getElementById("searchInput").value.toLowerCase();
+  const statusFilter = document.getElementById("statusFilter").value;
+  const recruiterFilter = document.getElementById("recruiterFilter").value;
+  const clientFilter = document.getElementById("clientFilter").value.toLowerCase().trim();
+  const fromDate = document.getElementById("fromDate").value;
+  const toDate = document.getElementById("toDate").value;
+
+  let filteredData = allData.filter(row => {
+    const matchesSearch = Object.values(row).some(value => String(value).toLowerCase().includes(searchText));
+    const matchesStatus = statusFilter === "" || row["Submission Status"] === statusFilter;
+    const rowRecruiter = (row["Recruiter"] || row["recruiter"] || "").toLowerCase().trim();
+    const matchesRecruiter = recruiterFilter === "" || rowRecruiter === recruiterFilter.toLowerCase();
+    const rowClient = (row["Client"] || row["client"] || "").toLowerCase().trim();
+    const matchesClient = clientFilter === "" || rowClient === clientFilter;
+
+    const submittedDate = parseUSDate(row["Submitted Date"]);
+    let matchesDate = true;
+    if (fromDate && submittedDate) matchesDate = submittedDate >= new Date(fromDate);
+    if (toDate && submittedDate) matchesDate = matchesDate && submittedDate <= new Date(toDate);
+
+    return matchesSearch && matchesStatus && matchesRecruiter && matchesClient && matchesDate;
+  });
+filteredData.sort((a, b) =>
+    (a["Candidate ID"] || "").localeCompare(
+      b["Candidate ID"] || "",
+      undefined,
+      { numeric: true }
+    )
+  );
+
+
+  table.innerHTML = filteredData.map(p => `
+    <tr>
+      <td>${p["Candidate ID"] || ""}</td>
+      <td>${p["First Name"] || ""}</td>
+      <td>${p["Last Name"] || ""}</td>
+      <td>${p["Mobile No"] || ""}</td>
+      <td>${p["Email"] || ""}</td>
+      <td>${p["Country"] || ""}</td>
+      <td>${p["State"] || ""}</td>
+      <td>${p["City"] || ""}</td>
+      <td>${p["Job ID"] || ""}</td>
+      <td>${p["Job Title"] || ""}</td>
+      <td>${p["Client"] || ""}</td>
+      <td>${p["IndustryDomain"] || ""}</td>
+      <td>${p["Visa Status"] || ""}</td>
+      <td>${p["Consultant Type"] || ""}</td>
+      <td>${p["Recruiter"] || ""}</td>
+      <td>${p["Pay Rate"] || ""}</td>
+      <td>${p["Bill Rate"] || ""}</td>
+      <td>${p["Total Experience"] || ""}</td>
+      <td>${p["Primary Skills"] || ""}</td>
+      <td>${p["Secondary Skills"] || ""}</td>
+      <td>${p["Submitted Date"] || ""}</td>
+      <td>${p["Submission Status"] || ""}</td>
+      <td>${p["Interview Date"] || ""}</td>
+      <td>${p["Interview Feedback"] || ""}</td>
+      <td>${p["Note"] || ""}</td>
+      <td>
+        <button class="action-btn edit" onclick="editEmployee('${p["Candidate ID"]}')">Edit</button>
+        <button class="action-btn view" onclick="viewEmployee('${p["Candidate ID"]}')">View</button>
+        <button class="action-btn delete" onclick="deleteEmployee('${p["Candidate ID"]}')">Delete</button>
+      </td>
+    </tr>
+  `).join("");
+  document.getElementById("totalEmployees").innerText = filteredData.length;
+}
+
+function parseUSDate(dateStr) {
+  if (!dateStr) return null;
+  const parts = dateStr.split("/");
+  if (parts.length !== 3) return null;
+  return new Date(parseInt(parts[2]), parseInt(parts[0]) - 1, parseInt(parts[1]));
+}
+
+function exportToExcel() {
+  let selectedColumns = [];
+  document.querySelectorAll('#columnSelector input:checked:not(#selectAllColumns)').forEach(cb => selectedColumns.push(cb.value));
+  if (selectedColumns.length === 0) { alert("Please select at least one column"); return; }
+  
+  let exportData = allData.map(row => {
+    let obj = {};
+    selectedColumns.forEach(col => obj[col] = row[col] || "");
+    return obj;
+  });
+
+  const worksheet = XLSX.utils.json_to_sheet(exportData);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Consultants");
+  XLSX.writeFile(workbook, "Consultants_Report.xlsx");
+}
+
+function editEmployee(id) { window.location.href = `addconsultant.html?id=${id}&mode=edit`; }
+function viewEmployee(id) { window.location.href = `addconsultant.html?id=${id}&mode=view`; }
+function deleteEmployee(id) {
+  if(!confirm("Are you sure?")) return;
+  fetch(API_URL, { method: "POST", body: new URLSearchParams({ delete: "true", candidateId: id }) })
+  .then(res => res.json()).then(res => {
+    if(res.status === "DELETED") { alert("Deleted successfully"); location.reload(); }
+  });
+}
+</script>
+</body>
+</html>

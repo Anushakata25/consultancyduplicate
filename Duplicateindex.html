@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+body {
+    height: 100vh;
+    background: url("bgimage.png") no-repeat center center;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+        .box {
+            background: white;
+            padding: 40px;
+            width: 350px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            border-radius: 12px;
+            text-align: center;
+        }
+        h2 { margin-bottom: 20px; color: #333; }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            outline: none;
+        }
+        input:focus { border-color: #007bff; }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .links { margin-top: 15px; font-size: 14px; }
+        a { text-decoration: none; color: #007bff; }
+        
+        #resetBox { display: none; margin-top: 5px; }
+        #resetMsg { font-size: 13px; margin-top: 10px; min-height: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="box" id="mainBox">
+    <div id="loginForm">
+        <h2>Login</h2>
+        <input type="email" id="loginEmail" placeholder="Email" required>
+        <input type="password" id="loginPassword" placeholder="Password" required>
+        <button id="loginBtn" onclick="login()">Login</button>
+        <div class="links">
+            <a href="#" onclick="toggleReset(true)">Forgot Password?</a>
+        </div>
+    </div>
+
+    <div id="resetBox">
+        <h3>Reset Password</h3>
+        <input type="text" id="resetUser" placeholder="Enter Email">
+        <input type="password" id="newPass" placeholder="Enter New Password">
+        <button id="resetBtn" onclick="resetPassword()">Update Password</button>
+        <p id="resetMsg"></p>
+        <div class="links">
+            <a href="#" onclick="toggleReset(false)">Back to Login</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Replace with your current Apps Script Web App URL
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzdwTzbH3Kq9Qn7CclfKeSlnUiHk1NUNP4bGe5-RLPL8ks-IT9Hx4I7F3U1dQSYj6rz/exec";
+
+    function toggleReset(show) {
+        document.getElementById('loginForm').style.display = show ? 'none' : 'block';
+        document.getElementById('resetBox').style.display = show ? 'block' : 'none';
+        document.getElementById('resetMsg').innerText = "";
+    }
+
+    function login() {
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value.trim();
+        const btn = document.getElementById("loginBtn");
+
+        if (!email || !password) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        btn.innerText = "Verifying...";
+        btn.disabled = true;
+
+        // Using URLSearchParams for clean POST body
+        const formData = new URLSearchParams();
+        formData.append("login", "true");
+        formData.append("username", email);
+        formData.append("password", password);
+
+        fetch(WEB_APP_URL, {
+            method: "POST",
+            body: formData,
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            btn.innerText = "Login";
+            btn.disabled = false;
+
+  if (data.status === "SUCCESS") {
+    const role = (data.role || "").trim().toLowerCase();
+
+    if (role === "administrator") {
+        window.location.href = "adminrsidebarduplicate.html?user=" + encodeURIComponent(email);
+    } 
+    else if (role === "recruiter") {
+        window.location.href = "recruitersidebarduplicate.html?user=" + encodeURIComponent(email);
+    } 
+    else {
+        alert("Login success, but role not recognized: " + data.role);
+    }
+} else {
+                alert("Invalid Email or Password. Please try again.");
+            }
+        })
+        .catch(err => {
+            console.error("Error:", err);
+            btn.innerText = "Login";
+            btn.disabled = false;
+            alert("Connection error! Make sure Web App is deployed as 'Anyone'.");
+        });
+    }
+
+    function resetPassword() {
+        const user = document.getElementById("resetUser").value.trim();
+        const pass = document.getElementById("newPass").value.trim();
+        const msg = document.getElementById("resetMsg");
+        const btn = document.getElementById("resetBtn");
+
+        if(!user || !pass) {
+            msg.style.color = "red";
+            msg.innerText = "Both fields are required";
+            return;
+        }
+
+        btn.disabled = true;
+        msg.style.color = "blue";
+        msg.innerText = "Updating... please wait.";
+
+        const formData = new URLSearchParams();
+        formData.append("reset", "true"); // Make sure your Apps Script handles 'reset' parameter
+        formData.append("username", user);
+        formData.append("password", pass);
+
+        fetch(WEB_APP_URL, {
+            method: "POST",
+            body: formData,
+            headers: { "Content-Type": "application/x-www-form-urlencoded" }
+        })
+        .then(res => res.json())
+        .then(data => {
+            btn.disabled = false;
+            if (data.status === "SUCCESS") {
+                msg.style.color = "green";
+                msg.innerText = "Password updated! You can login now.";
+            } else {
+                msg.style.color = "red";
+                msg.innerText = "Error: User not found.";
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            msg.style.color = "red";
+            msg.innerText = "Failed to connect to server.";
+        });
+    }
+</script>
+
+</body>
+</html>

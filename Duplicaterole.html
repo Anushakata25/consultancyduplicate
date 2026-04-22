@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Roles</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #f5f6fa;
+    }
+
+    .container {
+        display: flex;
+        height: 100vh;
+    }
+
+    
+
+    /* Main Content */
+.main{
+    margin-left:50px;
+    padding:10px;
+}
+
+    }
+
+    .main h2 {
+        margin-bottom: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    th, td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+        font-size: 14px;
+    }
+
+    th {
+        background-color: #f0f0f0;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+
+
+    <!-- Main Content -->
+    <div class="main">
+        <h2>Roles</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Role</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Administrator</td>
+                    <td>Full Access To Manage All The Consultant Details and Roles, Projects And Roles</td>
+                </tr>
+               
+                <tr>
+                    <td>Recruiters</td>
+                    <td>Grants Full Access To Manage All Consultant Details And Projects But Does Not Allow You To Assign Roles</td>
+ 
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    // Highlight active menu item on click
+    const menuItems = document.querySelectorAll('#menuList li');
+
+    menuItems.forEach(item => {
+        item.addEventListener('click', function() {
+            menuItems.forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+</script>
+
+</body>
+</html>

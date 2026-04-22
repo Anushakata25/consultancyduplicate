@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    /* Page motham static ga and center lo undadaniki */
+    body {
+        height: 100vh;
+        background-color: #5a9bf3; /* Blue background with other pages */
+        display: flex;
+        justify-content: center; /* Horizontally center */
+        align-items: center;     /* Vertically center */
+        overflow: hidden;        /* No scrolling */
+        padding: 20px;
+    }
+
+    /* Profile Card Adjustment */
+    .profile-card {
+        display: flex;
+        flex-direction: column; /* Mobile logic */
+        align-items: center;
+        gap: 30px;
+        background-color: white;
+        padding: 40px; /* Mundu unna 420px ni thaginchamu */
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        width: 100%;
+        max-width: 500px; /* Desktop lo neat card size */
+        text-align: center;
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-color: #e9eef5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        font-weight: bold;
+        color: #1e73be;
+        position: relative;
+        border: 3px solid #1e73be;
+    }
+
+    .edit-icon {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        background-color: #1e73be;
+        color: white;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        cursor: pointer;
+        border: 2px solid white;
+    }
+
+    .profile-details {
+        width: 100%;
+    }
+
+    .profile-details p {
+        margin-bottom: 15px;
+        font-size: 16px;
+        color: #555;
+        background: #f8fbff;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #e1e8f5;
+    }
+
+    .profile-details strong {
+        color: #333;
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    /* Input focus styles */
+    input {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #1e73be;
+        border-radius: 5px;
+        text-align: center;
+    }
+
+    #saveBtn {
+        background-color: #1e73be;
+        color: white;
+        border: none;
+        padding: 10px 30px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    #saveBtn:hover {
+        background-color: #155ab6;
+    }
+
+    /* Desktop lo side-by-side kavali ante (Optional) */
+    @media (min-width: 768px) {
+        .profile-card {
+            flex-direction: row;
+            max-width: 600px;
+            text-align: left;
+        }
+        .profile-details p {
+            text-align: left;
+        }
+        input { text-align: left; }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="profile-card">
+    <div class="profile-avatar" id="avatar">
+        <div class="edit-icon" onclick="editProfile()">✎</div>
+    </div>
+
+    <div class="profile-details">
+        <p>
+            <strong>Full Name</strong>
+            <span id="nameText"></span>
+            <input type="text" id="nameInput" style="display:none;">
+        </p>
+
+        <p>
+            <strong>Email ID</strong>
+            <span id="emailText"></span>
+            <input type="email" id="emailInput" style="display:none;">
+        </p>
+
+        <button id="saveBtn" onclick="saveProfile()" style="display:none;">Save Profile</button>
+    </div>
+</div>
+
+<script>
+// Logic remains same as your original code
+if(localStorage.getItem("isLoggedIn") !== "true"){
+    window.location.href = "index.html";
+}
+
+window.onload = function(){
+    var email = localStorage.getItem("username");
+    var name = localStorage.getItem("fullname");
+
+    if(email){
+        if(!name){ name = email.split("@")[0]; }
+        document.getElementById("nameText").innerText = name;
+        document.getElementById("emailText").innerText = email;
+        document.getElementById("nameInput").value = name;
+        document.getElementById("emailInput").value = email;
+        
+        // Avatar logic - keep icon
+        let firstLetter = name.charAt(0).toUpperCase();
+        document.getElementById("avatar").innerHTML = firstLetter + '<div class="edit-icon" onclick="editProfile()">✎</div>';
+    }
+};
+
+function editProfile(){
+    document.getElementById("nameText").style.display = "none";
+    document.getElementById("emailText").style.display = "none";
+    document.getElementById("nameInput").style.display = "block";
+    document.getElementById("emailInput").style.display = "block";
+    document.getElementById("saveBtn").style.display = "block";
+}
+
+function saveProfile(){
+    var newName = document.getElementById("nameInput").value;
+    var newEmail = document.getElementById("emailInput").value;
+    var oldEmail = localStorage.getItem("username");
+
+    fetch("https://script.google.com/macros/s/AKfycbxobemxkX8-mivvDOtt2POulSPBMXsz00HmpeA5cibaLMRZjFh4oKmhx7reaTMzq8Go/exec", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: editProfile=true&oldEmail=${encodeURIComponent(oldEmail)}&newName=${encodeURIComponent(newName)}&newEmail=${encodeURIComponent(newEmail)}
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.status === "UPDATED"){
+            document.getElementById("nameText").innerText = newName;
+            document.getElementById("emailText").innerText = newEmail;
+            document.getElementById("nameText").style.display = "block";
+            document.getElementById("emailText").style.display = "block";
+            document.getElementById("nameInput").style.display = "none";
+            document.getElementById("emailInput").style.display = "none";
+            document.getElementById("saveBtn").style.display = "none";
+            
+            localStorage.setItem("username", newEmail);
+            localStorage.setItem("fullname", newName);
+            alert("Profile Updated Successfully ✅");
+            location.reload(); // To refresh avatar
+        }
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consultants Dashboard</title>
+<style>
+/* Reset & Base Styles */
+html, body {
+    height: auto;
+    margin: 0;
+    padding: 0;
+    background: #f4f6f9;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.main {
+    margin-left: 20px;
+    margin-right: 20px;
+    padding: 20px;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1400px;
+    margin-bottom: 20px;
+}
+
+.header h1 { font-size: 24px; color: #333; margin: 0; }
+
+.add-btn {
+    padding: 10px 18px;
+    background: #1976d2;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.cards { display: flex; gap: 20px; margin-bottom: 20px; }
+.card { width: 250px; padding: 15px 20px; border-radius: 10px; background: white; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+.card.blue { background: #e3f2fd; border-left: 5px solid #1976d2; }
+.card h3 { margin: 5px 0 0 0; font-size: 24px; color: #1976d2; }
+
+/* Filters & Dropdown */
+.filters {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    align-items: center;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.filters input, .filters select { padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; outline: none; }
+
+.dropdown-container { position: relative; display: inline-block; margin-right: 10px; }
+.column-dropdown { background: white; border: 1px solid #ccc; border-radius: 4px; }
+.column-dropdown summary { padding: 8px 12px; cursor: pointer; font-size: 14px; list-style: none; outline: none; }
+.dropdown-content {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    min-width: 220px;
+    z-index: 1000;
+}
+.dropdown-content label { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; padding: 4px; }
+.dropdown-content label:hover { background: #f0f7ff; }
+
+.export-btn { padding: 8px 20px; background: #2e7d32; color: white; border: none; border-radius: 5px; cursor: pointer; margin-bottom: 15px; font-weight: 600; }
+
+.table-scroll { width: 100%; max-height: calc(100vh - 350px); overflow: auto; border: 1px solid #ddd; background: white; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+thead { position: sticky; top: 0; z-index: 10; background: #1976d2; color: white; }
+th, td { padding: 12px 15px; text-align: left; border: 1px solid #eee; font-size: 13px; white-space: nowrap; }
+tr:hover { background: #f9f9f9; }
+
+.action-btn { padding: 4px 8px; border-radius: 4px; border: none; color: white; cursor: pointer; background: #1976d2; }
+</style>
+</head>
+
+<body>
+
+<div class="main">
+    <div class="header">
+        <h1>Consultants Details</h1>
+        <button class="add-btn" onclick="window.location.href='addconsultant.html'">+ Add New Consultant</button>
+    </div>
+
+    <div class="cards">
+        <div class="card blue">
+            <p>Total Consultants</p>
+            <h3>Total Consultants: <span id="totalCount">0</span></h3>
+        </div>
+    </div>
+
+    <div class="filters">
+        <select id="statusFilter" onchange="loadEmployees()">
+            <option value="">Select Status</option>
+            <option value="Pending">Pending</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+        </select>
+
+        <input type="text" id="searchInput" placeholder="Search Consultants..." onkeyup="loadEmployees()">
+        
+        <label>From:</label>
+        <input type="date" id="fromDate" onchange="loadEmployees()">
+        
+        <label>To:</label>
+        <input type="date" id="toDate" onchange="loadEmployees()">
+
+        <div class="dropdown-container">
+            <details class="column-dropdown" id="colDropdown">
+                <summary>Select Columns ▼</summary>
+                <div id="columnSelector" class="dropdown-content">
+                    <label style="font-weight:bold; border-bottom:1px solid #ddd;">
+                        <input type="checkbox" id="selectAllColumns" checked> Select All
+                    </label>
+                    <label><input type="checkbox" value="Candidate ID" checked> Candidate ID</label>
+                    <label><input type="checkbox" value="First Name" checked> First Name</label>
+                    <label><input type="checkbox" value="Last Name" checked> Last Name</label>
+                    <label><input type="checkbox" value="Mobile No" checked> Mobile No</label>
+                    <label><input type="checkbox" value="Email" checked> Email</label>
+                    <label><input type="checkbox" value="Country" checked> Country</label>
+                    <label><input type="checkbox" value="State"> State</label>
+                    <label><input type="checkbox" value="City"> City</label>
+                    <label><input type="checkbox" value="Job ID"> Job ID</label>
+                    <label><input type="checkbox" value="Job Title" checked> Job Title</label>
+                    <label><input type="checkbox" value="Client" checked> Client</label>
+                    <label><input type="checkbox" value="IndustryDomain"> IndustryDomain</label>
+                    <label><input type="checkbox" value="Visa Status"> Visa Status</label>
+                    <label><input type="checkbox" value="Consultant Type"> Consultant Type</label>
+                    <label><input type="checkbox" value="Recruiter" checked> Recruiter</label>
+                    <label><input type="checkbox" value="Pay Rate"> Pay Rate</label>
+                    <label><input type="checkbox" value="Bill Rate"> Bill Rate</label>
+                    <label><input type="checkbox" value="Total Experience"> Total Experience</label>
+                    <label><input type="checkbox" value="Primary Skills"> Primary Skills</label>
+                    <label><input type="checkbox" value="Secondary Skills"> Secondary Skills</label>
+                    <label><input type="checkbox" value="Submitted Date" checked> Submitted Date</label>
+                    <label><input type="checkbox" value="Submission Status" checked> Submission Status</label>
+                    <label><input type="checkbox" value="Interview Date"> Interview Date</label>
+                    <label><input type="checkbox" value="Interview Feedback"> Interview Feedback</label>
+                    <label><input type="checkbox" value="Note"> Note</label>
+                </div>
+            </details>
+        </div>
+        <button class="export-btn" onclick="exportToExcel()">Export Excel</button>
+    </div>
+
+    <div class="table-scroll">
+        <table id="dataTable">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzdwTzbH3Kq9Qn7CclfKeSlnUiHk1NUNP4bGe5-RLPL8ks-IT9Hx4I7F3U1dQSYj6rz/exec";
+let allData = [];
+window.onload = function () {
+
+    const loggedUser = getLoggedUser();
+
+    if (!loggedUser) {
+        alert("No user found. Please login again.");
+        window.location.href = "Duplicateindex.html";
+        return;
+    }
+
+    let userName = loggedUser.split("@")[0].toLowerCase().replace(/[0-9]/g, "");
+
+fetch(API_URL)
+.then(response => response.json())
+.then(data => {
+    console.log("API Data:", data);
+
+    // ✅ Show total count
+    document.getElementById("totalCount").innerText = data.length;
+
+    // ✅ Show ALL data (no filter)
+    allData = data;
+
+    loadEmployees();
+})
+.catch(err => {
+    console.error("API Error:", err);
+    alert("Failed to load data from backend");
+});
+
+}; // ✅ THIS WAS MISSING
+
+// Event Listeners for Column Selection
+document.getElementById("selectAllColumns").addEventListener("change", function() {
+    const isChecked = this.checked;
+    document.querySelectorAll('#columnSelector input[type="checkbox"]').forEach(cb => {
+        if (cb.id !== "selectAllColumns") cb.checked = isChecked;
+    });
+    loadEmployees();
+});
+
+document.querySelectorAll('#columnSelector input').forEach(cb => {
+    cb.addEventListener("change", loadEmployees);
+});
+// Close dropdown on outside click
+document.addEventListener('click', (e) => {
+    const dropdown = document.getElementById('colDropdown');
+    if (dropdown && !dropdown.contains(e.target)) dropdown.removeAttribute('open');
+});
+
+function loadEmployees() {
+    const head = document.getElementById("tableHead");
+    const body = document.getElementById("tableBody");
+    const searchText = document.getElementById("searchInput").value.toLowerCase();
+    const statusFilter = document.getElementById("statusFilter").value;
+    const fromDate = document.getElementById("fromDate").value;
+    const toDate = document.getElementById("toDate").value;
+
+    // 1. Identify selected columns
+    const selectedCols = Array.from(document.querySelectorAll('#columnSelector input:checked:not(#selectAllColumns)')).map(cb => cb.value);
+
+    // 2. Filter Data
+    let filteredData = allData.filter(row => {
+        const matchesSearch = Object.values(row).some(val => String(val).toLowerCase().includes(searchText));
+        const matchesStatus = statusFilter === "" || row["Submission Status"] === statusFilter;
+        const submittedDate = parseUSDate(row["Submitted Date"]);
+        let matchesDate = true;
+        if (fromDate && submittedDate) matchesDate = submittedDate >= new Date(fromDate);
+        if (toDate && submittedDate) matchesDate = matchesDate && submittedDate <= new Date(toDate);
+        return matchesSearch && matchesStatus && matchesDate;
+    });
+
+// 3. Build Headers
+head.innerHTML = `
+<tr>
+  ${selectedCols.map(col => `<th>${col}</th>`).join("")}
+  <th>Actions</th>
+</tr>
+`;
+
+// 4. Build Rows
+body.innerHTML = filteredData.map(row => {
+    let cells = selectedCols.map(col => `<td>${row[col] || ""}</td>`).join("");
+
+    return `
+    <tr>
+        ${cells}
+        <td>
+            <button class="action-btn" onclick="editEmployee('${row["Candidate ID"]}')">Edit</button>
+        </td>
+    </tr>
+    `;
+}).join("");
+
+} // ✅ CLOSE loadEmployees HERE
+function exportToExcel() {
+    const selectedCols = Array.from(document.querySelectorAll('#columnSelector input:checked:not(#selectAllColumns)')).map(cb => cb.value);
+    
+    if (selectedCols.length === 0) {
+        alert("Please select at least one column.");
+        return;
+    }
+
+    const exportData = allData.map(row => {
+        let obj = {};
+        selectedCols.forEach(col => obj[col] = row[col] || "");
+        return obj;
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Consultants");
+    XLSX.writeFile(workbook, "Consultants_Report.xlsx");
+}
+
+function parseUSDate(dateStr) {
+    if (!dateStr) return null;
+    const parts = dateStr.split("/");
+    return parts.length === 3 ? new Date(parts[2], parts[0] - 1, parts[1]) : null;
+}
+
+function getLoggedUser() { return new URLSearchParams(window.location.search).get("user"); }
+function editEmployee(id) {
+    window.location.href = `addconsultant.html?id=${id}&mode=edit`;
+}
+
+
+
+</script>
+
+</body>
+</html>

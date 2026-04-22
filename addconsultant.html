@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recruitment Form - All Fields Static</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>
+    /* 1. Static Page Setup - Scrolling Purthiga Block */
+    html, body {
+        height: 90vh;
+        margin: 0;
+        padding: 0;
+        overflow: hidden; 
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #5a9bf3;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    h1 {
+        text-align: center;
+        color: #fff;
+        margin: 5px 0;
+        font-size: 20px;
+    }
+
+    /* 2. Compact Form Design */
+    form {
+        background: #ffffff;
+        width: 98%;
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 10px 20px;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        box-sizing: border-box;
+    }
+
+    .section-title {
+        color: #1a73e8;
+        font-size: 13px;
+        font-weight: 700;
+        margin: 8px 0 5px;
+        border-bottom: 1px solid #e8f1ff;
+        padding-bottom: 2px;
+        text-transform: uppercase;
+    }
+
+    /* 3. Multi-column Grid (Desktop lo 5 fields per row) */
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr); 
+        gap: 8px 12px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #444;
+        margin-bottom: 2px;
+    }
+
+    .form-group label span { color: red; }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 5px 8px;
+        border: 1px solid #ccd9ff;
+        border-radius: 4px;
+        font-size: 12px;
+        background: #f9fbff;
+    }
+
+    /* Adjusting specific wide fields */
+    .span-2 { grid-column: span 2; }
+    .span-full { grid-column: span 5; }
+
+    textarea {
+        resize: none;
+        height: 35px;
+    }
+
+    .submit-box {
+        text-align: center;
+        margin-top: 10px;
+    }
+
+    button {
+        background: #1a73e8;
+        color: #fff;
+        border: none;
+        padding: 8px 40px;
+        font-size: 14px;
+        font-weight: 600;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    /* Responsive for Tablets & Mobile */
+    @media(max-width: 1100px) {
+        .form-row { grid-template-columns: repeat(3, 1fr); }
+        .span-full { grid-column: span 3; }
+    }
+
+    @media(max-width: 700px) {
+        .form-row { grid-template-columns: repeat(2, 1fr); }
+        .span-full { grid-column: span 2; }
+        body { overflow: auto; } /* Mobile lo thappadu kabatti scroll allow chesthunnam */
+        form { height: auto; }
+    }
+</style>
+</head>
+<body>
+
+<h1>Recruitment Form</h1>
+
+<form id="addconsultant" action="https://script.google.com/macros/s/AKfycbzdwTzbH3Kq9Qn7CclfKeSlnUiHk1NUNP4bGe5-RLPL8ks-IT9Hx4I7F3U1dQSYj6rz/exec" method="POST">
+  
+    <div class="section-title">Personal Information</div>
+    <div class="form-row">
+        <div class="form-group">
+            <label>Candidate ID <span>*</span></label>
+            <input type="text" id="candidateId" name="candidateId" readonly required>
+        </div>
+        <div class="form-group">
+            <label>First Name <span>*</span></label>
+            <input type="text" name="firstName" required>
+        </div>
+        <div class="form-group">
+            <label>Last Name <span>*</span></label>
+            <input type="text" name="lastName" required>
+        </div>
+        <div class="form-group">
+            <label>Mobile No <span>*</span></label>
+            <input type="tel" name="mobileNo" required>
+        </div>
+        <div class="form-group">
+            <label>Email <span>*</span></label>
+            <input type="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label>Country <span>*</span></label>
+            <select name="country" id="country" required onchange="updateStates()">
+                <option value="">Select</option>
+                <option value="USA">USA</option>
+                <option value="Canada">Canada</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>State <span>*</span></label>
+            <select id="state" name="state" onchange="updateCities()" required>
+                <option value="">Select</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>City <span>*</span></label>
+            <select id="city" name="city" required>
+                <option value="">Select</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Recruiter <span>*</span></label>
+            <input type="text" name="recruiter" required>
+        </div>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label>Job ID</label>
+            <input type="text" name="jobId">
+        </div>
+        <div class="form-group">
+            <label>Job Title <span>*</span></label>
+            <input type="text" name="jobTitle" required>
+        </div>
+        <div class="form-group">
+            <label>Client <span>*</span></label>
+            <input type="text" name="client" required>
+        </div>
+        <div class="form-group">
+            <label>IndustryDomain</label>
+            <input type="text" name="industryDomain">
+        </div>
+        <div class="form-group">
+            <label>Visa Status <span>*</span></label>
+            <select name="visa" required>
+                <option value="">Select</option>
+                <option>H1B</option><option>OPT</option><option>Green Card</option><option>Citizen</option><option>H4 EAD</option><option>GC EAD</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Consultant Type</label>
+            <select name="consultantType">
+                <option value="">Select</option>
+                <option>W2</option><option>C2C</option><option>1099</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Pay Rate</label>
+            <input type="text" name="payRate">
+        </div>
+        <div class="form-group">
+            <label>Bill Rate</label>
+            <input type="text" name="billRate">
+        </div>
+        <div class="form-group">
+            <label>Total Experience</label>
+            <input type="number" name="experience">
+        </div>
+        <div class="form-group">
+            <label>Primary Skills</label>
+            <input type="text" name="primarySkills">
+        </div>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label>Secondary Skills</label>
+            <input type="text" name="secondarySkills">
+        </div>
+        <div class="form-group">
+            <label>Submitted Date <span>*</span></label>
+            <input type="text" id="submittedDate" name="submittedDate" placeholder="MM/DD/YYYY" required>
+        </div>
+        <div class="form-group">
+            <label>Submission Status</label>
+            <select name="submissionStatus">
+                <option value="">Select</option>
+                <option value="Pending">Pending</option>
+                <option value="Submitted">Submitted</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Interview Date</label>
+            <input type="text" id="interviewDate" name="interviewDate" placeholder="MM/DD/YYYY">
+        </div>
+        <div class="form-group span-2">
+            <label>Interview Feedback</label>
+            <textarea name="interviewFeedback"></textarea>
+        </div>
+        <div class="form-group span-3">
+            <label>Note</label>
+            <textarea name="note"></textarea>
+        </div>
+    </div>
+
+    <div class="submit-box">
+        <button type="submit">Submit Recruitment Details</button>
+    </div>
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+flatpickr("#submittedDate", {
+    dateFormat: "m/d/Y",
+    allowInput: true
+});
+
+flatpickr("#interviewDate", {
+    dateFormat: "m/d/Y",
+    allowInput: true
+});
+
+/* ================= COUNTRY & STATE ================= */
+
+const countryStateMap = {
+  USA: ["Alabama","Alaska","Arizona","Arkansas","California","Colorado",
+  "Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho",
+  "Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana",
+  "Maine","Maryland","Massachusetts","Michigan","Minnesota",
+  "Mississippi","Missouri","Montana","Nebraska","Nevada",
+  "New Hampshire","New Jersey","New Mexico","New York",
+  "North Carolina","North Dakota","Ohio","Oklahoma","Oregon",
+  "Pennsylvania","Rhode Island","South Carolina","South Dakota",
+  "Tennessee","Texas","Utah","Vermont","Virginia","Washington",
+  "West Virginia","Wisconsin","Wyoming"],
+  
+  Canada: ["Alberta","British Columbia","Manitoba","New Brunswick",
+  "Newfoundland and Labrador","Nova Scotia","Ontario",
+  "Prince Edward Island","Quebec","Saskatchewan",
+  "Northwest Territories","Nunavut","Yukon"]
+};
+const cityMap = {
+USA: {
+  Alabama: ["Birmingham","Montgomery","Mobile","Huntsville","Tuscaloosa"],
+  Alaska: ["Anchorage","Fairbanks","Juneau","Sitka","Ketchikan"],
+  Arizona: ["Phoenix","Tucson","Mesa","Chandler","Scottsdale"],
+  Arkansas: ["Little Rock","Fort Smith","Fayetteville","Springdale","Jonesboro"],
+  California: ["Los Angeles","San Diego","San Jose","San Francisco","Sacramento"],
+  Colorado: ["Denver","Colorado Springs","Aurora","Fort Collins","Boulder"],
+  Connecticut: ["Bridgeport","New Haven","Hartford","Stamford","Waterbury"],
+  Delaware: ["Wilmington","Dover","Newark","Middletown","Smyrna"],
+  Florida: ["Jacksonville","Miami","Tampa","Orlando","St. Petersburg"],
+  Georgia: ["Atlanta","Augusta","Columbus","Savannah","Athens"],
+  Hawaii: ["Honolulu","Hilo","Kailua","Kapolei","Kaneohe"],
+  Idaho: ["Boise","Meridian","Nampa","Idaho Falls","Pocatello"],
+  Illinois: ["Chicago","Aurora","Naperville","Joliet","Rockford"],
+  Indiana: ["Indianapolis","Fort Wayne","Evansville","South Bend","Carmel"],
+  Iowa: ["Des Moines","Cedar Rapids","Davenport","Sioux City","Iowa City"],
+  Kansas: ["Wichita","Overland Park","Kansas City","Topeka","Olathe"],
+  Kentucky: ["Louisville","Lexington","Bowling Green","Owensboro","Covington"],
+  Louisiana: ["New Orleans","Baton Rouge","Shreveport","Lafayette","Lake Charles"],
+  Maine: ["Portland","Lewiston","Bangor","South Portland","Auburn"],
+  Maryland: ["Baltimore","Frederick","Rockville","Gaithersburg","Annapolis"],
+  Massachusetts: ["Boston","Worcester","Springfield","Lowell","Cambridge"],
+  Michigan: ["Detroit","Grand Rapids","Warren","Sterling Heights","Lansing"],
+  Minnesota: ["Minneapolis","Saint Paul","Rochester","Duluth","Bloomington"],
+  Mississippi: ["Jackson","Gulfport","Southaven","Biloxi","Hattiesburg"],
+  Missouri: ["Kansas City","Saint Louis","Springfield","Columbia","Independence"],
+  Montana: ["Billings","Missoula","Great Falls","Bozeman","Helena"],
+  Nebraska: ["Omaha","Lincoln","Bellevue","Grand Island","Kearney"],
+  Nevada: ["Las Vegas","Henderson","Reno","North Las Vegas","Sparks"],
+  "New Hampshire": ["Manchester","Nashua","Concord","Dover","Rochester"],
+  "New Jersey": ["Newark","Jersey City","Paterson","Elizabeth","Trenton"],
+  "New Mexico": ["Albuquerque","Las Cruces","Rio Rancho","Santa Fe","Roswell"],
+  "New York": ["New York City","Buffalo","Rochester","Yonkers","Syracuse"],
+  "North Carolina": ["Charlotte","Raleigh","Greensboro","Durham","Winston-Salem"],
+  "North Dakota": ["Fargo","Bismarck","Grand Forks","Minot","West Fargo"],
+  Ohio: ["Columbus","Cleveland","Cincinnati","Toledo","Akron"],
+  Oklahoma: ["Oklahoma City","Tulsa","Norman","Broken Arrow","Lawton"],
+  Oregon: ["Portland","Salem","Eugene","Gresham","Hillsboro"],
+  Pennsylvania: ["Philadelphia","Pittsburgh","Allentown","Erie","Reading"],
+  "Rhode Island": ["Providence","Warwick","Cranston","Pawtucket","East Providence"],
+  "South Carolina": ["Columbia","Charleston","North Charleston","Greenville","Spartanburg"],
+  "South Dakota": ["Sioux Falls","Rapid City","Aberdeen","Brookings","Watertown"],
+  Tennessee: ["Nashville","Memphis","Knoxville","Chattanooga","Clarksville"],
+  Texas: ["Houston","San Antonio","Dallas","Austin","Fort Worth"],
+  Utah: ["Salt Lake City","West Valley City","Provo","West Jordan","Orem"],
+  Vermont: ["Burlington","South Burlington","Rutland","Barre","Montpelier"],
+  Virginia: ["Virginia Beach","Norfolk","Chesapeake","Richmond","Newport News"],
+  Washington: ["Seattle","Spokane","Tacoma","Vancouver","Bellevue"],
+  "West Virginia": ["Charleston","Huntington","Morgantown","Parkersburg","Wheeling"],
+  Wisconsin: ["Milwaukee","Madison","Green Bay","Kenosha","Racine"],
+  Wyoming: ["Cheyenne","Casper","Laramie","Gillette","Rock Springs"]
+},
+
+  Canada: {
+    Ontario: ["Toronto","Ottawa","Mississauga"],
+    Alberta: ["Calgary","Edmonton","Red Deer"]
+  }
+};
+
+
+function updateStates(){
+  const country = document.getElementById("country").value;
+  const state = document.getElementById("state");
+  state.innerHTML = '<option value="">Select State</option>';
+
+  if(!countryStateMap[country]) return;
+
+  countryStateMap[country].forEach(s=>{
+    const opt = document.createElement("option");
+    opt.value = s;
+    opt.textContent = s;
+    state.appendChild(opt);
+  });
+}
+function updateCities(){
+    const country = document.getElementById("country").value;
+    const state = document.getElementById("state").value;
+    const city = document.getElementById("city");
+
+    city.innerHTML = '<option value="">Select City</option>';
+
+    if(!cityMap[country] || !cityMap[country][state]) return;
+
+    cityMap[country][state].forEach(c=>{
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        city.appendChild(opt);
+    });
+}
+
+
+/* ================= CANDIDATE ID GENERATION ================= */
+
+window.addEventListener("load", function () {
+
+  const params = new URLSearchParams(window.location.search);
+  const candidateId = params.get("id");
+  const mode = params.get("mode");
+
+  // --------------------------- -->
+  // 1. LOAD DATA FOR EDIT/VIEW
+  // ---------------------------
+  if (candidateId) {
+
+    fetch("https://script.google.com/macros/s/AKfycbzdwTzbH3Kq9Qn7CclfKeSlnUiHk1NUNP4bGe5-RLPL8ks-IT9Hx4I7F3U1dQSYj6rz/exec")
+      .then(res => res.json())
+      .then(data => {
+
+        const emp = data.find(e => e["Candidate ID"] === candidateId);
+        if (!emp) return;
+
+        // ===== Personal Info =====
+        document.querySelector("[name='candidateId']").value = emp["Candidate ID"] || "";
+        document.querySelector("[name='firstName']").value = emp["First Name"] || "";
+        document.querySelector("[name='lastName']").value = emp["Last Name"] || "";
+        document.querySelector("[name='mobileNo']").value = emp["Mobile No"] || "";
+        document.querySelector("[name='email']").value = emp["Email"] || "";
+
+        // ===== Country-State-City =====
+        document.getElementById("country").value = emp["Country"] || "";
+        updateStates();
+
+        setTimeout(() => {
+          document.getElementById("state").value = emp["State"] || "";
+          updateCities();
+
+          setTimeout(() => {
+            document.getElementById("city").value = emp["City"] || "";
+          }, 200);
+
+        }, 200);
+
+        // ===== Job Info =====
+        document.querySelector("[name='jobId']").value = emp["Job ID"] || "";
+        document.querySelector("[name='jobTitle']").value = emp["Job Title"] || "";
+        document.querySelector("[name='client']").value = emp["Client"] || "";
+       document.querySelector("[name='industryDomain']").value = emp["IndustryDomain"] || "";
+        document.querySelector("[name='visa']").value = emp["Visa Status"] || "";
+        document.querySelector("[name='consultantType']").value = emp["Consultant Type"] || "";
+        document.querySelector("[name='recruiter']").value = emp["Recruiter"] || "";
+
+        // ===== Rates =====
+        document.querySelector("[name='payRate']").value = emp["Pay Rate"] || "";
+        document.querySelector("[name='billRate']").value = emp["Bill Rate"] || "";
+        document.querySelector("[name='experience']").value = emp["Total Experience"] || "";
+        document.querySelector("[name='primarySkills']").value = emp["Primary Skills"] || "";
+        document.querySelector("[name='secondarySkills']").value = emp["Secondary Skills"] || "";
+
+        // ===== Dates =====
+        document.querySelector("[name='submittedDate']").value = emp["Submitted Date"] || "";
+        document.querySelector("[name='submissionStatus']").value = emp["Submission Status"] || "";
+        document.querySelector("[name='interviewDate']").value = emp["Interview Date"] || "";
+        document.querySelector("[name='interviewFeedback']").value = emp["Interview Feedback"] || "";
+        document.querySelector("[name='note']").value = emp["Note"] || "";
+
+        // ===== VIEW MODE =====
+        if (mode === "view") {
+          document.querySelectorAll("input, select, textarea")
+            .forEach(el => el.disabled = true);
+
+          document.querySelector("button[type='submit']").style.display = "none";
+        }
+
+        // ===== EDIT MODE =====
+        if (mode === "edit") {
+          document.querySelector("h1").innerText = "Edit Consultant Details";
+          document.querySelector("button[type='submit']").innerText = "Update";
+        }
+
+      });
+  }
+
+  // ---------------------------
+  // 2. NEW FORM ID GENERATION
+  // ---------------------------
+  if (!candidateId) {
+
+    const now = new Date();
+    const random = Math.floor(1000 + Math.random() * 9000);
+
+    const id =
+      "CAND" +
+      now.getFullYear() +
+      String(now.getMonth() + 1).padStart(2, "0") +
+      String(now.getDate()).padStart(2, "0") +
+      random;
+
+    document.getElementById("candidateId").value = id;
+  }
+});
+
+
+/* ================= FORMAT DATE FUNCTION ================= */
+
+function formatUS(dateString){
+  if(!dateString) return "";
+  const d = new Date(dateString);
+  return (d.getMonth()+1) + "/" + d.getDate() + "/" + d.getFullYear();
+}
+document.getElementById("submittedDate").addEventListener("input", function (e) {
+
+  let value = e.target.value.replace(/\D/g, '');
+
+  if (value.length >= 2)
+    value = value.slice(0,2) + "/" + value.slice(2);
+
+  if (value.length >= 5)
+    value = value.slice(0,5) + "/" + value.slice(5,9);
+
+  e.target.value = value;
+});
+document.getElementById("interviewDate").addEventListener("input", function (e) {
+
+  let value = e.target.value.replace(/\D/g, '');
+
+  if (value.length >= 2)
+    value = value.slice(0,2) + "/" + value.slice(2);
+
+  if (value.length >= 5)
+    value = value.slice(0,5) + "/" + value.slice(5,9);
+
+  e.target.value = value;
+});
+document.getElementById("addconsultant").addEventListener("submit", function(e){
+
+    e.preventDefault();
+    const formData = new FormData(this);
+
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode");
+
+    if(mode === "edit"){
+        formData.append("editMode", "true");
+    }
+
+    fetch("https://script.google.com/macros/s/AKfycbzdwTzbH3Kq9Qn7CclfKeSlnUiHk1NUNP4bGe5-RLPL8ks-IT9Hx4I7F3U1dQSYj6rz/exec", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.text())   // ✅ FIXED
+    .then(text => {
+
+        try {
+            const data = JSON.parse(text);
+
+            if(data.status === "UPDATED"){
+                alert("Updated Successfully ✔");
+                window.location.href = "Duplicate.html";
+            }
+            else if(data.status === "SUCCESS"){
+                alert("Application Submitted ✔");
+                window.location.href = "Duplicate.html";
+            }
+            else{
+                alert("Failed: " + data.status);
+            }
+
+        } catch (err) {
+            console.error("Server returned HTML:", text);
+            alert("❌ API Error (Not JSON). Check Apps Script.");
+        }
+
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Request Failed");
+    });
+
+});
+
+</script>
+
+</body>
+</html>
